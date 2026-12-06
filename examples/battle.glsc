@@ -1,0 +1,27 @@
+## ROBOT BATTLE: a bot is a thing with its own numbers and moves
+bot Robot {
+    words name;
+    num hp = 20;
+
+    func hit(num power) {
+        hp = hp - power;
+        if (hp < 0) { hp = 0; }
+        say name, "takes", power, "damage. HP left:", hp;
+    }
+    func alive() -> flag { return hp > 0; }
+}
+
+boot {
+    banner("ROBOT BATTLE");
+    Robot a; a.name = "NEON";
+    Robot b; b.name = "GLITCH";
+    num round = 1;
+    loop forever {
+        say dim("-- round"), round;
+        a.hit(random(1, 6));
+        b.hit(random(1, 6));
+        if (not a.alive() or not b.alive()) { break; }
+        round++;
+    }
+    say pink("battle over!");
+}

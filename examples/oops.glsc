@@ -1,0 +1,5 @@
+## this one has mistakes on purpose, to see the friendly errors
+boot {
+    let score = 10
+    say scoree;
+}

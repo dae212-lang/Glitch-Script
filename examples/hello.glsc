@@ -1,0 +1,10 @@
+## HELLO: your first Glitch Script program
+boot {
+    banner("HELLO FROM GLITCH SCRIPT");
+    let name = "player";
+    say "welcome,", name;
+    loop 3 times {
+        say pink("beep boop");
+    }
+    say "the word say inside quotes is safe";   ## notes can follow code too
+}

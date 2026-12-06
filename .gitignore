@@ -1,0 +1,5 @@
+*.msi
+*.cpp
+prog
+prog.exe
+node_modules/

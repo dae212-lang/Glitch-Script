@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+PackageIdentifier: GlitchGameX.GlitchScript
+PackageVersion: 2.1.0
+PackageLocale: en-US
+Publisher: Glitch Game X
+PublisherUrl: https://glitchgamex.com
+PublisherSupportUrl: https://glitchgamex.com
+PackageName: Glitch Script
+PackageUrl: https://glitchgamex.com
+License: Freeware
+ShortDescription: A cyber-style programming language that kids can read. It turns .glsc files into C++ and into real programs.
+Description: |-
+  Glitch Script is C++ in a cyber style that kids can read. Write .glsc files, run them with the "glitch" command (or just double-click them), and turn them into stand-alone programs with "glitch convert hello.glsc exe".
+  This installer includes everything it needs (a private Node.js and a C++ compiler), installed as hidden files, and registers .glsc as a file type.
+Moniker: glitchscript
+Tags:
+  - programming-language
+  - education
+  - kids
+  - cpp
+  - compiler
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

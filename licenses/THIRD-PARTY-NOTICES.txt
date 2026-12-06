@@ -1,0 +1,11 @@
+Glitch Script bundles these open-source programs. Their licenses allow redistribution; their license texts are in this folder or at the links.
+
+1. Node.js (node.exe)            MIT license (plus licenses of its own parts)   https://github.com/nodejs/node/blob/main/LICENSE
+   Obtained from the npm package "node-win-x64".
+2. Zig compiler (zig folder)     MIT license                                     zig-LICENSE.txt
+   Obtained from the PyPI package "ziglang". It contains the clang C++ compiler (LLVM, Apache-2.0 with LLVM exceptions, https://llvm.org/LICENSE.txt).
+3. LLVM libc++, libc++abi, libunwind (zig\lib)   Apache-2.0 with LLVM exceptions / MIT   llvm-libcxx-LICENSE.txt, llvm-libcxxabi-LICENSE.txt, llvm-libunwind-LICENSE.txt
+4. MinGW-w64 headers and runtime (zig\lib\libc\mingw)   see the license files inside that folder.
+
+Glitch Script itself (glitch.js, launchers, examples) is by Glitch Game X.
+These tools are only used by Glitch Script. They are installed hidden next to it and are removed when Glitch Script is uninstalled.

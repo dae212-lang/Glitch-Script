@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+PackageIdentifier: GlitchGameX.GlitchScript
+PackageVersion: 2.1.0
+InstallerLocale: en-US
+MinimumOSVersion: 10.0.17763.0
+InstallerType: msi
+Scope: machine
+InstallModes:
+  - interactive
+  - silent
+  - silentWithProgress
+UpgradeBehavior: install
+Commands:
+  - glitch
+  - gs
+  - glitchscript
+FileExtensions:
+  - glsc
+ReleaseDate: 2026-12-06
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/dae212-lang/Glitch-Script/releases/download/v2.1.0/GlitchScript-2.1.0-full.msi
+    InstallerSha256: 5B697E5E3C1D00AAAE624F9345368DB6E5A14F381B86203DB305ABB84345697B
+    ProductCode: '{6F9E4E2F-2791-5095-BFD8-4CA2E4946615}'
+    AppsAndFeaturesEntries:
+      - DisplayName: Glitch Script
+        Publisher: Glitch Game X
+        DisplayVersion: 2.1.0
+        ProductCode: '{6F9E4E2F-2791-5095-BFD8-4CA2E4946615}'
+        UpgradeCode: '{7E49EA95-C4E8-54AF-B92E-445786C7DB63}'
+ManifestType: installer
+ManifestVersion: 1.6.0

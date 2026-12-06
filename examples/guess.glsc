@@ -1,0 +1,25 @@
+## GUESS THE NUMBER: the computer picks 1 to 20, you have 5 tries
+func check(num guess, num secret) -> words {
+    if (guess < secret) { return "too low"; }
+    otherwise if (guess > secret) { return "too high"; }
+    return "match";
+}
+
+boot {
+    banner("GUESS THE NUMBER");
+    let secret = random(1, 20);
+    flag won = off;
+    loop tries from 1 to 5 {
+        show "try", tries, "of 5:";
+        num guess;
+        ask guess;
+        let answer = check(guess, secret);
+        if (answer == "match") {
+            say lime("YES! You got it!");
+            won = on;
+            break;
+        }
+        say amber(answer);
+    }
+    if (not won) { say red("out of tries. it was"), secret; }
+}

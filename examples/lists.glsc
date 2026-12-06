@@ -1,0 +1,19 @@
+## LISTS AND LOOPS
+func shout(words w) -> words { return glitchy(w, 0) + "!"; }
+
+boot {
+    list<words> crew = {"neon", "pixel", "byte"};
+    loop each who in crew {
+        say shout(who);
+    }
+    list<num> scores = {5, 9, 2};
+    num total = 0;
+    loop i from 0 to len(scores) - 1 {
+        total += scores[i];
+    }
+    say "total score:", total;
+    say "countdown:";
+    loop n from 3 down to 1 { show n, " "; }
+    say;
+    say "words with say inside:", "say hello", 'x';
+}
