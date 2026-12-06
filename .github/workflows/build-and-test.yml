@@ -1,0 +1,118 @@
+name: Build installer and test it on Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build the installers (Linux)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install tools (wixl builds the .msi)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq wixl msitools unzip g++
+      - name: Tool tests (Linux)
+        run: node test.js
+      - name: Build the small installer
+        run: python3 make_msi.py
+      - name: Build the self-contained installer (Node + C++ compiler inside)
+        run: ./build-full.sh
+      - name: Fingerprints
+        run: |
+          sha256sum GlitchScript-*.msi | tee sha256.txt
+          { echo '### Installer fingerprints (winget InstallerSha256)'; echo '```'; sha256sum GlitchScript-*.msi; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: |
+            GlitchScript-*.msi
+            sha256.txt
+          retention-days: 30
+
+  windows:
+    name: Install and run on real Windows
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: installer, path: dl }
+
+      - name: Install the self-contained installer (silent)
+        shell: pwsh
+        run: |
+          $msi = "$PWD\dl\GlitchScript-2.1.0-full.msi"
+          $p = Start-Process msiexec.exe -ArgumentList '/i', $msi, '/qn', '/l*v', "$PWD\install.log" -Wait -PassThru
+          "msiexec exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { Get-Content install.log -Tail 80; exit 1 }
+
+      - name: Check what the installer did (files, hidden bit, PATH, .glsc type)
+        shell: pwsh
+        run: |
+          $dir = "$env:ProgramFiles\Glitch Script"
+          Get-ChildItem $dir -Force | Format-Table Name, Attributes -AutoSize | Out-String | Write-Host
+          foreach ($f in 'glitch.cmd','gs.cmd','glitchscript.cmd','glitch.js','glitch.ico') { if (-not (Test-Path "$dir\$f")) { throw "$f is missing" } }
+          foreach ($f in 'node.exe','zig\zig.exe') {
+            $it = Get-Item "$dir\$f" -Force
+            if (-not ($it.Attributes -band [IO.FileAttributes]::Hidden)) { throw "$f is not hidden" } else { "$f is hidden: OK" }
+          }
+          if ([Environment]::GetEnvironmentVariable('Path','Machine') -notlike '*Glitch Script*') { throw 'PATH was not updated' } else { 'PATH updated: OK' }
+          $ext = (Get-ItemProperty 'Registry::HKEY_CLASSES_ROOT\.glsc').'(default)'
+          "Type registered for .glsc: $ext"
+          if ($ext -ne 'GlitchScript.Program') { throw '.glsc is not registered' }
+          'open command: ' + (Get-ItemProperty 'Registry::HKEY_CLASSES_ROOT\GlitchScript.Program\shell\open\command').'(default)'
+          'friendly name: ' + (Get-ItemProperty 'Registry::HKEY_CLASSES_ROOT\GlitchScript.Program').'(default)'
+
+      - name: Use it from a fresh terminal (new, run, check, convert to exe, run the exe)
+        shell: pwsh
+        run: |
+          # a new terminal sees the PATH the installer wrote
+          $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+          where.exe glitch
+          New-Item -ItemType Directory -Force work | Out-Null; Set-Location work
+          glitch new hello
+          if ($LASTEXITCODE -ne 0) { throw 'glitch new failed' }
+          $out = (glitch run hello.glsc 2>&1 | Out-String); $out
+          if ($out -notmatch 'beep boop') { throw 'glitch run did not print the program output' }
+          $out = (gs run hello.glsc 2>&1 | Out-String); if ($out -notmatch 'beep boop') { throw 'the gs alias failed' }
+          $out = (glitch convert hello.glsc exe 2>&1 | Out-String); $out
+          if (-not (Test-Path hello.exe)) { throw 'glitch convert did not make hello.exe' }
+          $out = (.\hello.exe 2>&1 | Out-String); $out
+          if ($out -notmatch 'beep boop') { throw 'hello.exe did not run' }
+          Copy-Item '..\examples\oops.glsc' .
+          $out = (glitch check oops.glsc 2>&1 | Out-String); $out
+          if ($out -notmatch 'SIGNAL LOST') { throw 'friendly errors did not show' }
+          '--- all the checks passed ---'
+
+      - name: Save logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-logs
+          path: |
+            install.log
+            work
+          if-no-files-found: ignore
+
+  release:
+    name: Attach the installers to the release (tags only)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: installer, path: dl }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dl/GlitchScript-*.msi
+            dl/sha256.txt
+          generate_release_notes: true
