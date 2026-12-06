@@ -52,13 +52,14 @@ Everything else is normal C++, so as kids learn they can use real C++ side by si
 
 ## Free tools in every program
 `random(1, 6)` a random whole number · `chance(25)` true 25% of the time · `wait(1.5)` pause (seconds) · `clear_screen()` · `len(x)` how long a word or list is · `str(x)` turn anything into words · `pick(list)` a random item
+`key()` read one key press without waiting (0 if none; lower-case) · `home()` move the cursor to the top-left · `hide_cursor()` `show_cursor()` · `repeat("-", 10)` repeat words · `add_front(list, x)` `remove_last(list)`
 `cyan("x")` `pink("x")` `lime("x")` `amber("x")` `red("x")` `dim("x")` neon colours · `banner("x")` a glowing box · `glitchy("x", 20)` scramble some letters
 
 ## Friendly errors
 Mistakes show as **SIGNAL LOST**, with your line number, the line itself, and a hint in plain words (missing `;`, unknown name, a `{` too many, wrong kind of value...). Lines always match your `.glsc` file, because the translation never moves a line.
 
 ## Examples (in `examples/`)
-`hello` · `guess` (a guessing game) · `battle` (bots fighting) · `lists` · `oops` (mistakes on purpose, to see the errors)
+`hello` · `guess` (a guessing game) · `battle` (bots fighting) · **`snake`** (the classic, in real time) · `lists` · `oops` (mistakes on purpose, to see the errors)
 
 ## Limits (honest)
 - One statement can span lines, but `loop`/`func` headers must be on one line.
@@ -76,8 +77,3 @@ Mistakes show as **SIGNAL LOST**, with your line number, the line itself, and a 
 ### What the self-contained installer puts on the computer
 (Their open-source licenses are in the `licenses` folder, visible, next to Glitch Script.)
 Everything Glitch Script needs travels inside the installer, so nobody has to install Node.js or g++: a private copy of **Node.js** and a **C++ compiler (Zig, which is built on clang)**. They are installed as **hidden files** next to Glitch Script in `C:\Program Files\Glitch Script` (`node.exe` and the `zig` folder), only used by Glitch Script, and removed when you uninstall. They are hidden just to keep the folder tidy for kids; to see them, turn on "Hidden items" in File Explorer. The first program you run after installing takes a little longer (the compiler prepares its C++ library once).
-
-## Get it
-- **Windows:** download `GlitchScript-2.1.0-full.msi` from the [Releases page](https://github.com/dae212-lang/Glitch-Script/releases) and run it. (Once it is accepted into winget: `winget install GlitchGameX.GlitchScript`.)
-- **Anywhere with Node.js and a C++ compiler:** clone this repo and run `node glitch.js run examples/hello.glsc`.
-- Run the tests: `node test.js`. Build the installers: `python3 make_msi.py` (needs `apt install wixl msitools`), `./build-full.sh` for the self-contained one.

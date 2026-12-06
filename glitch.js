@@ -26,8 +26,44 @@ const PRELUDE = `// ---- made by Glitch Script ${VERSION}: this is normal C++ --
 #include <random>
 #include <sstream>
 #include <algorithm>
+#include <cctype>
+#ifdef _WIN32
+  #ifndef NOMINMAX
+  #define NOMINMAX
+  #endif
+  #ifndef WIN32_LEAN_AND_MEAN
+  #define WIN32_LEAN_AND_MEAN
+  #endif
+  #include <conio.h>
+  #include <windows.h>
+#else
+  #include <termios.h>
+  #include <unistd.h>
+#endif
 namespace gx { inline std::mt19937& rng() { static std::mt19937 g(std::random_device{}()); return g; }
-  struct Start { Start() { std::cout << std::boolalpha; } } start_once; }
+  #ifdef _WIN32
+  struct Start { Start() { std::cout << std::boolalpha; HANDLE o = GetStdHandle(STD_OUTPUT_HANDLE); DWORD m = 0; if (GetConsoleMode(o, &m)) SetConsoleMode(o, m | 0x0004); } } start_once;
+  inline void raw_on() {}
+#else
+  struct Start { Start() { std::cout << std::boolalpha; } } start_once;
+  inline termios& saved() { static termios t; return t; }
+  inline void raw_off() { tcsetattr(STDIN_FILENO, TCSANOW, &saved()); }
+  inline void raw_on() { static bool done = false; if (done) return; done = true; if (!isatty(STDIN_FILENO)) return; tcgetattr(STDIN_FILENO, &saved()); termios r = saved(); r.c_lflag &= ~(ICANON | ECHO); r.c_cc[VMIN] = 0; r.c_cc[VTIME] = 0; tcsetattr(STDIN_FILENO, TCSANOW, &r); std::atexit(raw_off); }
+#endif
+}
+inline char key() { gx::raw_on();
+#ifdef _WIN32
+  return _kbhit() ? (char)std::tolower(_getch()) : (char)0;
+#else
+  unsigned char c; return read(STDIN_FILENO, &c, 1) == 1 ? (char)std::tolower(c) : (char)0;
+#endif
+}
+inline void hide_cursor() { std::cout << "\\033[?25l"; }
+inline void show_cursor() { std::cout << "\\033[?25h" << std::flush; }
+inline void home() { std::cout << "\\033[H"; }
+inline std::string repeat(const std::string& s, int n) { std::string r; for (int i = 0; i < n; i++) r += s; return r; }
+template <class T> void add_front(std::vector<T>& v, const T& x) { v.insert(v.begin(), x); }
+template <class T> void remove_last(std::vector<T>& v) { v.pop_back(); }
 inline int random(int lo, int hi) { if (hi < lo) std::swap(lo, hi); return std::uniform_int_distribution<int>(lo, hi)(gx::rng()); }
 inline bool chance(int percent) { return random(1, 100) <= percent; }
 inline void wait(double seconds) { std::cout << std::flush; std::this_thread::sleep_for(std::chrono::milliseconds((long long)(seconds * 1000))); }

@@ -14,4 +14,5 @@ T('line count is kept (errors point at your lines)',translate('a\nb\n/* x\ny */ 
 const bad2=path.join(require('os').tmpdir(),'nomain.glsc');fs.writeFileSync(bad2,'func hi() { say "x"; }\n');r=cp.spawnSync('node',['glitch.js','run',bad2],{encoding:'utf8'});T('no boot gives a plain hint',/boot/.test(r.stdout),r.stdout);
 for(const l of ['glitch.cmd','gs.cmd','glitchscript.cmd']){const t=fs.readFileSync(l,'utf8');const m=[...t.matchAll(/dp0([\w.]+\.js)/g)].map(x=>x[1]);T('launcher '+l+' points at a file that exists',m.length>0&&m.every(f=>fs.existsSync(f)),m.join());}
 const mk=fs.readFileSync('make_msi.py','utf8');const listed=(mk.match(/for f in \[([^\]]+)\]: comp/)||[,''])[1].match(/'([^']+)'/g).map(x=>x.slice(1,-1));T('every file the installer packs exists',listed.every(f=>fs.existsSync(f)),listed.join());
+r=cp.spawnSync('node',['glitch.js','check','examples/snake.glsc'],{encoding:'utf8'});T('snake.glsc compiles',r.status===0&&/ALL CLEAR/.test(r.stdout),r.stdout+r.stderr);
 console.log(ok+' pass, '+bad+' fail');process.exit(bad?1:0);

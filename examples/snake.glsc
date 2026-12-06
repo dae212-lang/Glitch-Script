@@ -1,0 +1,98 @@
+## SNAKE in Glitch Script
+## Steer with W A S D. Eat the * to grow. Q quits. Don't hit the wall or yourself!
+## Run it:  glitch run snake.glsc      Make a program:  glitch convert snake.glsc exe
+
+const num WIDTH = 30;
+const num HEIGHT = 15;
+
+## a bot is a little bundle of values. A Point is a spot on the board.
+bot Point {
+    num x;
+    num y;
+}
+
+func same(Point a, Point b) -> flag {
+    return a.x == b.x and a.y == b.y;
+}
+
+func on_snake(list<Point>& body, Point spot) -> flag {
+    loop each part in body {
+        if (same(part, spot)) { return on; }
+    }
+    return off;
+}
+
+## pick a random empty spot for the next food
+func new_food(list<Point>& body) -> Point {
+    loop forever {
+        Point spot = { random(0, WIDTH - 1), random(0, HEIGHT - 1) };
+        if (not on_snake(body, spot)) { return spot; }
+    }
+}
+
+boot {
+    ## the snake is a list of Points. body[0] is the head.
+    list<Point> body = { {15, 7}, {14, 7}, {13, 7} };
+    Point dir = {1, 0};                 ## which way it is going
+    Point food = new_food(body);
+    num score = 0;
+    num delay = 130;                    ## milliseconds between steps. It gets smaller as you grow!
+
+    hide_cursor();
+    clear_screen();
+
+    loop forever {
+        ## 1. read the keys
+        glyph k = key();
+        while (k != 0) {
+            if (k == 'q') { break; }
+            otherwise if (k == 'w' and dir.y != 1)  { dir = {0, -1}; }
+            otherwise if (k == 's' and dir.y != -1) { dir = {0, 1}; }
+            otherwise if (k == 'a' and dir.x != 1)  { dir = {-1, 0}; }
+            otherwise if (k == 'd' and dir.x != -1) { dir = {1, 0}; }
+            k = key();
+        }
+        if (k == 'q') { break; }
+
+        ## 2. work out where the head goes next
+        Point head = { body[0].x + dir.x, body[0].y + dir.y };
+        flag hit_wall = head.x < 0 or head.y < 0 or head.x >= WIDTH or head.y >= HEIGHT;
+        flag hit_self = off;
+        loop i from 0 to len(body) - 2 {      ## (the very last piece moves away, so it is safe)
+            if (same(body[i], head)) { hit_self = on; }
+        }
+        if (hit_wall or hit_self) { break; }
+
+        add_front(body, head);
+        if (same(head, food)) {
+            score++;                           ## ate the food: grow, speed up, new food
+            if (delay > 55) { delay -= 3; }
+            food = new_food(body);
+        }
+        otherwise {
+            remove_last(body);                 ## did not eat: the tail follows the head
+        }
+
+        ## 3. draw the board
+        home();
+        say "SNAKE   score:", score, "   (W A S D to steer, Q to quit)";
+        say cyan("+" + repeat("-", WIDTH) + "+");
+        loop y from 0 to HEIGHT - 1 {
+            show cyan("|");
+            loop x from 0 to WIDTH - 1 {
+                Point spot = {x, y};
+                if (same(spot, body[0]))        { show lime("@"); }
+                otherwise if (same(spot, food)) { show red("*"); }
+                otherwise if (on_snake(body, spot)) { show pink("o"); }
+                otherwise                       { show " "; }
+            }
+            say cyan("|");
+        }
+        say cyan("+" + repeat("-", WIDTH) + "+");
+        wait(delay / 1000.0);
+    }
+
+    show_cursor();
+    say;
+    say amber("GAME OVER!"), "Final score:", score;
+}
