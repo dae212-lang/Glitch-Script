@@ -1,0 +1,16 @@
+## CLOUDFLARE (D1) from Glitch Script: talk to a small API (a Worker) that sits in front of your D1 database.
+## This is the "xaviar-api" starter: every request must send the secret key in an  x-key  header.
+## Keep THIS FILE PRIVATE: anyone who reads it can use your key.
+
+const words API = "https://xaviar-api.YOUR-NAME.workers.dev";
+const words KEY = "PUT-YOUR-SECRET-KEY-HERE";
+
+boot {
+    list<words> headers = { "x-key: " + KEY };
+
+    http_post(API + "/scores", "{\"name\":\"Ana\",\"score\":42}", headers);
+    say "saved. answer code:", http_status();       ## 201 means saved, 401 means the key was wrong, 0 means no internet
+
+    words top = http_get(API + "/scores", headers);
+    say "top scores:", top;
+}

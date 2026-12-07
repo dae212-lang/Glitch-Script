@@ -80,6 +80,59 @@ inline std::string red(const std::string& s) { return "\\033[91m" + s + "\\033[0
 inline std::string dim(const std::string& s) { return "\\033[2m" + s + "\\033[0m"; }
 inline std::string glitchy(std::string s, int percent = 15) { const std::string junk = "#@%&*?!/|~"; for (auto& c : s) if (c != ' ' && chance(percent)) c = junk[random(0, (int)junk.size() - 1)]; return s; }
 inline void banner(const std::string& s) { std::string bar(s.size() + 4, '='); std::cout << cyan(bar) << "\\n" << cyan("| ") << pink(s) << cyan(" |") << "\\n" << cyan(bar) << "\\n"; }
+// ---- internet: http_get / http_post / http_put / http_patch / http_delete (uses curl, which Windows 10+, Mac and Linux already have) ----
+#ifdef _WIN32
+  #define GX_POPEN _popen
+  #define GX_PCLOSE _pclose
+#else
+  #define GX_POPEN popen
+  #define GX_PCLOSE pclose
+#endif
+inline int& http_status() { static int code = 0; return code; }                    // the last answer code (200 = ok, 0 = could not connect)
+inline std::string gx_arg(const std::string& s) {
+#ifdef _WIN32
+  for (char c : s) if (c == '"' || c == '%' || c == '^' || c == '\\n' || c == '\\r') return "\\"bad-text\\"";
+  return "\\"" + s + "\\"";
+#else
+  std::string r = "'"; for (char c : s) { if (c == '\\'') r += "'\\\\''"; else r += c; } return r + "'";
+#endif
+}
+inline std::string http_send(const std::string& method, const std::string& url, const std::string& body = "", const std::vector<std::string>& headers = {}) {
+  if (url.rfind("https://", 0) != 0 && url.rfind("http://", 0) != 0) { http_status() = 0; return ""; }
+  std::string cmd = "curl -s -m 20 -X " + method + " -w \\"\\\\n%{http_code}\\" ";
+  for (auto& h : headers) cmd += "-H " + gx_arg(h) + " ";
+  std::string tmp;
+  if (!body.empty()) {
+    const char* d = std::getenv("TMPDIR"); if (!d) d = std::getenv("TEMP"); if (!d) d = "/tmp";
+    tmp = std::string(d) + "/glsc_body_" + std::to_string(random(100000, 999999)) + ".txt";
+    FILE* f = std::fopen(tmp.c_str(), "wb"); if (f) { std::fwrite(body.data(), 1, body.size(), f); std::fclose(f); }
+    cmd += "-H \\"Content-Type: application/json\\" --data-binary " + gx_arg("@" + tmp) + " ";
+  }
+  cmd += gx_arg(url);
+#ifdef _WIN32
+  cmd += " 2>nul";
+#else
+  cmd += " 2>/dev/null";
+#endif
+  std::string out; FILE* p = GX_POPEN(cmd.c_str(), "r");
+  if (p) { char buf[4096]; size_t n; while ((n = std::fread(buf, 1, sizeof buf, p)) > 0) out.append(buf, n); GX_PCLOSE(p); }
+  if (!tmp.empty()) std::remove(tmp.c_str());
+  size_t cut = out.rfind('\\n'); http_status() = 0;
+  if (cut != std::string::npos) { http_status() = std::atoi(out.c_str() + cut + 1); out.resize(cut); }
+  return out;
+}
+inline std::string http_get(const std::string& url, const std::vector<std::string>& headers = {}) { return http_send("GET", url, "", headers); }
+inline std::string http_post(const std::string& url, const std::string& body, const std::vector<std::string>& headers = {}) { return http_send("POST", url, body, headers); }
+inline std::string http_put(const std::string& url, const std::string& body, const std::vector<std::string>& headers = {}) { return http_send("PUT", url, body, headers); }
+inline std::string http_patch(const std::string& url, const std::string& body, const std::vector<std::string>& headers = {}) { return http_send("PATCH", url, body, headers); }
+inline std::string http_delete(const std::string& url, const std::vector<std::string>& headers = {}) { return http_send("DELETE", url, "", headers); }
+// a very small helper: json_text("{\\"name\\":\\"Ana\\",\\"score\\":5}", "name") gives Ana  (for simple, flat answers)
+inline std::string json_text(const std::string& j, const std::string& key) {
+  size_t k = j.find("\\"" + key + "\\""); if (k == std::string::npos) return "";
+  size_t c = j.find(':', k); if (c == std::string::npos) return ""; c++; while (c < j.size() && (j[c] == ' ' || j[c] == '\\n')) c++;
+  if (c < j.size() && j[c] == '"') { std::string r; for (size_t i = c + 1; i < j.size() && j[i] != '"'; i++) { if (j[i] == '\\\\' && i + 1 < j.size()) i++; r += j[i]; } return r; }
+  size_t e = c; while (e < j.size() && j[e] != ',' && j[e] != '}' && j[e] != ']') e++; std::string r = j.substr(c, e - c); while (!r.empty() && r.back() == ' ') r.pop_back(); return r;
+}
 // ---- your program starts below ----
 `;
 

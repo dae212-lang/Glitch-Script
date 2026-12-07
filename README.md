@@ -53,6 +53,7 @@ Everything else is normal C++, so as kids learn they can use real C++ side by si
 ## Free tools in every program
 `random(1, 6)` a random whole number · `chance(25)` true 25% of the time · `wait(1.5)` pause (seconds) · `clear_screen()` · `len(x)` how long a word or list is · `str(x)` turn anything into words · `pick(list)` a random item
 `key()` read one key press without waiting (0 if none; lower-case) · `home()` move the cursor to the top-left · `hide_cursor()` `show_cursor()` · `repeat("-", 10)` repeat words · `add_front(list, x)` `remove_last(list)`
+**Internet:** `http_get(url)` `http_post(url, body)` `http_put(url, body)` `http_patch(url, body)` `http_delete(url)` (each can take a list of headers as a last item) · `http_status()` the answer code of the last call (200 ok, 0 = no internet) · `json_text(text, "key")` pull one simple value out of an answer
 `cyan("x")` `pink("x")` `lime("x")` `amber("x")` `red("x")` `dim("x")` neon colours · `banner("x")` a glowing box · `glitchy("x", 20)` scramble some letters
 
 ## Friendly errors
@@ -77,3 +78,10 @@ Mistakes show as **SIGNAL LOST**, with your line number, the line itself, and a 
 ### What the self-contained installer puts on the computer
 (Their open-source licenses are in the `licenses` folder, visible, next to Glitch Script.)
 Everything Glitch Script needs travels inside the installer, so nobody has to install Node.js or g++: a private copy of **Node.js** and a **C++ compiler (Zig, which is built on clang)**. They are installed as **hidden files** next to Glitch Script in `C:\Program Files\Glitch Script` (`node.exe` and the `zig` folder), only used by Glitch Script, and removed when you uninstall. They are hidden just to keep the folder tidy for kids; to see them, turn on "Hidden items" in File Explorer. The first program you run after installing takes a little longer (the compiler prepares its C++ library once).
+
+## Databases (Firebase and Cloudflare)
+Glitch Script programs can talk to online databases over the internet with the `http_...` tools (they use `curl`, which Windows 10+, Mac and Linux already have).
+- **Firebase Realtime Database:** see `examples/firebase.glsc`. Firebase answers plain web requests: write with `http_put(DB + "/path.json", data)`, read with `http_get(DB + "/path.json")`. Your database *rules* in the Firebase console decide who may do what.
+- **Cloudflare D1:** a D1 database has no web address of its own, so put a small Worker in front of it (the `xaviar-api` starter) and call the Worker: see `examples/cloudflare.glsc`. The Worker's rules (and its secret key) decide who may do what.
+- **Keep secrets private.** Do not put a secret key in a `.glsc` file that you share or publish. A key inside a program that other people run can be read by them.
+- Tested against local stand-ins (`node test-net.js`), not yet against real Firebase or Cloudflare accounts.

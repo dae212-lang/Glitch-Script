@@ -15,4 +15,5 @@ const bad2=path.join(require('os').tmpdir(),'nomain.glsc');fs.writeFileSync(bad2
 for(const l of ['glitch.cmd','gs.cmd','glitchscript.cmd']){const t=fs.readFileSync(l,'utf8');const m=[...t.matchAll(/dp0([\w.]+\.js)/g)].map(x=>x[1]);T('launcher '+l+' points at a file that exists',m.length>0&&m.every(f=>fs.existsSync(f)),m.join());}
 const mk=fs.readFileSync('make_msi.py','utf8');const listed=(mk.match(/for f in \[([^\]]+)\]: comp/)||[,''])[1].match(/'([^']+)'/g).map(x=>x.slice(1,-1));T('every file the installer packs exists',listed.every(f=>fs.existsSync(f)),listed.join());
 r=cp.spawnSync('node',['glitch.js','check','examples/snake.glsc'],{encoding:'utf8'});T('snake.glsc compiles',r.status===0&&/ALL CLEAR/.test(r.stdout),r.stdout+r.stderr);
+{const r2=cp.spawnSync('node',['test-net.js'],{encoding:'utf8'});T('internet tools (Firebase and Cloudflare stand-ins)',r2.status===0,r2.stdout.slice(-300))}
 console.log(ok+' pass, '+bad+' fail');process.exit(bad?1:0);

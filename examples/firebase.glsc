@@ -1,0 +1,20 @@
+## FIREBASE from Glitch Script: save a score and read everyone's scores.
+## In the Firebase console open "Realtime Database" and copy its address (it ends in firebaseio.com).
+## Your database RULES decide who may read and write. Never put secret keys in a file you share.
+
+const words DB = "https://YOUR-PROJECT-default-rtdb.firebaseio.com";
+
+boot {
+    words name = "Ana";
+    num score = 42;
+
+    ## PUT writes (or replaces) the data at that address. Firebase addresses end in .json
+    words body = "{\"name\":\"" + name + "\",\"score\":" + str(score) + "}";
+    http_put(DB + "/glitch_scores/" + name + ".json", body);
+    say "saved. answer code:", http_status();        ## 200 means OK, 401 means the rules said no, 0 means no internet
+
+    ## GET reads it back
+    words everyone = http_get(DB + "/glitch_scores.json");
+    say "all scores:", everyone;
+    say "Ana's score is", json_text(http_get(DB + "/glitch_scores/Ana.json"), "score");
+}
